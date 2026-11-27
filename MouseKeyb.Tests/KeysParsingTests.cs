@@ -166,4 +166,29 @@ public class KeysParsingTests
         var mapping = new GestureMapping { Pattern = "  ud  " };
         Assert.Equal("UD", mapping.Pattern);
     }
+
+    /// <summary>
+    /// Verifies that ParseCommandLine splits quoted executable paths and arguments accurately.
+    /// Usage example: runs automatically via dotnet test.
+    /// </summary>
+    [Fact]
+    public void ParseCommandLine_ShouldSplitQuotedExecutableAndArguments()
+    {
+        var (file, args) = CircularMenuWindow.ParseCommandLine("\"C:\\Program Files\\Notepad++\\notepad++.exe\" -multiInst -nosession");
+        Assert.Equal("C:\\Program Files\\Notepad++\\notepad++.exe", file);
+        Assert.Equal("-multiInst -nosession", args);
+    }
+
+    /// <summary>
+    /// Verifies that ParseKeysString maps function keys (F1-F12) to their corresponding Virtual Key codes.
+    /// Usage example: runs automatically via dotnet test.
+    /// </summary>
+    [Fact]
+    public void ParseKeysString_ShouldParseFunctionKeys()
+    {
+        List<KeyStroke> result = GestureMapping.ParseKeysString("<Alt>+F4");
+        Assert.Equal(3, result.Count);
+        Assert.Equal((ushort)0x73, result[1].Vk); // VK_F4 = 0x73
+        Assert.Equal("F4", result[1].Name);
+    }
 }

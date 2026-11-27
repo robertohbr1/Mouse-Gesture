@@ -52,27 +52,28 @@ public partial class App : System.Windows.Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        const string appName = "MouseKeybSingleInstanceMutex";
-        _mutex = new System.Threading.Mutex(true, appName, out bool createdNew);
-        if (!createdNew)
+        if (!AcquireSingleInstanceMutex())
         {
-            System.Windows.MessageBox.Show("O MouseKeyb já está rodando em segundo plano. Verifique o ícone na bandeja.", "MouseKeyb", MessageBoxButton.OK, MessageBoxImage.Information);
             Shutdown();
             return;
         }
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
         base.OnStartup(e);
-        
-        string logPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "debug_log.txt");
-        try
-        {
-            System.IO.File.WriteAllText(logPath, $"[{DateTime.Now:HH:mm:ss}] Application Startup.\n");
-        }
-        catch {}
-
+        StructuredLogger.LogInfo("Application Startup.", overwrite: true);
         InitializeServices();
         SetupTrayIcon();
         StartHook();
+    }
+
+    private static bool AcquireSingleInstanceMutex()
+    {
+        const string appName = "MouseKeybSingleInstanceMutex";
+        _mutex = new System.Threading.Mutex(true, appName, out bool createdNew);
+        if (!createdNew)
+        {
+            System.Windows.MessageBox.Show("O MouseKeyb já está rodando em segundo plano. Verifique o ícone na bandeja.", "MouseKeyb", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        return createdNew;
     }
 
     private void InitializeServices()
@@ -81,8 +82,7 @@ public partial class App : System.Windows.Application
         _settings = _store.Load();
         _recognizer = new GestureRecognizer { SegmentThreshold = _settings.SegmentThreshold };
         _simulator = new KeyboardSimulator();
-        _hook = new MouseHook();
-        _hook.OpenCircularMenuAction = ShowCircularMenu;
+        _hook = new MouseHook { OpenCircularMenuAction = ShowCircularMenu };
         _overlay = new OverlayWindow();
         StartupService.Apply(new WindowsStartupRegistry(), _settings.StartWithWindows);
     }
@@ -91,10 +91,7 @@ public partial class App : System.Windows.Application
     {
         Dispatcher.BeginInvoke(new Action(() =>
         {
-            if (_circularMenu != null)
-            {
-                _circularMenu.Close();
-            }
+            _circularMenu?.Close();
             _circularMenu = new CircularMenuWindow();
             _circularMenu.Closed += (s, e) => _circularMenu = null;
             _circularMenu.Show();
@@ -133,19 +130,13 @@ public partial class App : System.Windows.Application
 
     private void OnRightButtonDown(object? sender, POINT pt)
     {
-        if (IsHookSuspended || IsActiveWindowSelf())
-        {
-            return;
-        }
+        if (IsHookSuspended || IsActiveWindowSelf()) return;
         _overlay.StartGesture(new System.Windows.Point(pt.x, pt.y));
     }
 
     private void OnGestureMove(object? sender, POINT pt)
     {
-        if (IsHookSuspended || IsActiveWindowSelf())
-        {
-            return;
-        }
+        if (IsHookSuspended || IsActiveWindowSelf()) return;
         _overlay.AddPoint(new System.Windows.Point(pt.x, pt.y));
     }
 
@@ -154,27 +145,19 @@ public partial class App : System.Windows.Application
         _overlay.FadeOutAndHide();
     }
 
-    private void Log(string message)
-    {
-        string logPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "debug_log.txt");
-        try
-        {
-            System.IO.File.AppendAllText(logPath, $"[{DateTime.Now:HH:mm:ss}] {message}\n");
-        }
-        catch {}
-    }
-
     private void OnGestureComplete(object? sender, List<POINT> points)
     {
         _overlay.FadeOutAndHide();
-        if (IsHookSuspended || IsActiveWindowSelf())
-        {
-            return;
-        }
+        if (IsHookSuspended || IsActiveWindowSelf()) return;
+        RecognizeAndExecuteGesture(points);
+    }
+
+    private void RecognizeAndExecuteGesture(List<POINT> points)
+    {
         try
         {
             string pattern = _recognizer.Recognize(points);
-            Log($"Recognized gesture: '{pattern}'");
+            StructuredLogger.LogInfo($"Recognized gesture: '{pattern}'");
             if (!string.IsNullOrEmpty(pattern))
             {
                 ExecuteGestureAction(pattern);
@@ -182,13 +165,14 @@ public partial class App : System.Windows.Application
         }
         catch (Exception ex)
         {
-            Log($"Error in OnGestureComplete: {ex.Message}");
+            StructuredLogger.LogError($"Error in OnGestureComplete: {ex.Message}");
             System.Windows.MessageBox.Show($"Erro no gesto: {ex.Message}", "MouseKeyb", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
     /// <summary>
     /// Simulates the keyboard shortcut associated with a gesture mapping.
+    /// Usage example: app.SimulateGestureMapping(selectedMapping);
     /// </summary>
     public void SimulateGestureMapping(GestureMapping mapping)
     {
@@ -205,11 +189,11 @@ public partial class App : System.Windows.Application
         try
         {
             _simulator.SimulateKeys(mapping.Keys);
-            Log("Keys simulated successfully.");
+            StructuredLogger.LogInfo("Keys simulated successfully.");
         }
         catch (Exception ex)
         {
-            Log($"Simulation error: {ex.Message}");
+            StructuredLogger.LogError($"Simulation error: {ex.Message}");
         }
     }
 
@@ -220,21 +204,15 @@ public partial class App : System.Windows.Application
         if (match != null)
         {
             SimulateGestureMapping(match);
+            return;
         }
-        else
-        {
-            Log($"No action mapping found for pattern: '{pattern}'");
-        }
+        StructuredLogger.LogInfo($"No action mapping found for pattern: '{pattern}'");
     }
 
     private bool IsActiveWindowSelf()
     {
         IntPtr activeHwnd = GetForegroundWindow();
-        if (activeHwnd == IntPtr.Zero)
-        {
-            return false;
-        }
-        return IsWindowOwnedBySelf(activeHwnd);
+        return activeHwnd != IntPtr.Zero && IsWindowOwnedBySelf(activeHwnd);
     }
 
     private bool IsWindowOwnedBySelf(IntPtr hwnd)
@@ -247,43 +225,34 @@ public partial class App : System.Windows.Application
 
     internal void ShowMainWindow()
     {
-        string logPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "debug_log.txt");
+        StructuredLogger.LogInfo($"ShowMainWindow called. MainWindow is null: {MainWindow == null}");
+        if (Dispatcher.CheckAccess())
+        {
+            EnsureAndActivateMainWindow();
+            return;
+        }
+        Dispatcher.BeginInvoke(new Action(EnsureAndActivateMainWindow));
+    }
+
+    private void EnsureAndActivateMainWindow()
+    {
         try
         {
-            System.IO.File.AppendAllText(logPath, $"[{DateTime.Now:HH:mm:ss}] ShowMainWindow called. MainWindow is null: {MainWindow == null}\n");
+            MainWindow ??= new MainWindow();
+            if (MainWindow.WindowState == WindowState.Minimized)
+            {
+                MainWindow.WindowState = WindowState.Normal;
+            }
+            MainWindow.Visibility = Visibility.Visible;
+            MainWindow.Show();
+            MainWindow.Activate();
+            MainWindow.Focus();
+            StructuredLogger.LogInfo($"ShowMainWindow completed. Visibility: {MainWindow.Visibility}");
         }
-        catch {}
-
-        Dispatcher.BeginInvoke(new Action(() =>
+        catch (Exception ex)
         {
-            try
-            {
-                if (MainWindow == null)
-                {
-                    try { System.IO.File.AppendAllText(logPath, $"[{DateTime.Now:HH:mm:ss}] Creating new MainWindow\n"); } catch {}
-                    MainWindow = new MainWindow();
-                }
-                else
-                {
-                    try { System.IO.File.AppendAllText(logPath, $"[{DateTime.Now:HH:mm:ss}] Reusing existing MainWindow. Visibility: {MainWindow.Visibility}, WindowState: {MainWindow.WindowState}\n"); } catch {}
-                }
-
-                if (MainWindow.WindowState == WindowState.Minimized)
-                {
-                    MainWindow.WindowState = WindowState.Normal;
-                }
-                MainWindow.Visibility = Visibility.Visible;
-                MainWindow.Show();
-                MainWindow.Activate();
-                MainWindow.Focus();
-                
-                try { System.IO.File.AppendAllText(logPath, $"[{DateTime.Now:HH:mm:ss}] Show, Activate and Focus completed successfully. Visibility: {MainWindow.Visibility}, WindowState: {MainWindow.WindowState}\n"); } catch {}
-            }
-            catch (Exception ex)
-            {
-                try { System.IO.File.AppendAllText(logPath, $"[{DateTime.Now:HH:mm:ss}] ERROR inside Dispatcher: {ex.Message}\n{ex.StackTrace}\n"); } catch {}
-            }
-        }));
+            StructuredLogger.LogError($"ERROR inside EnsureAndActivateMainWindow: {ex.Message}");
+        }
     }
 
     internal void ExitApplication()

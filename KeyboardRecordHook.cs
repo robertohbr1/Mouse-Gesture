@@ -36,29 +36,30 @@ public class KeyboardRecordHook
 
     /// <summary>
     /// Starts the global keyboard hook.
+    /// Usage example: recordHook.Start();
     /// </summary>
     public void Start()
     {
-        if (_hookId != IntPtr.Zero)
-        {
-            return;
-        }
+        if (_hookId != IntPtr.Zero) return;
         _proc = HookCallback;
         using var process = Process.GetCurrentProcess();
         using var module = process.MainModule;
         var hMod = GetModuleHandle(module?.ModuleName);
         _hookId = SetWindowsHookEx(WH_KEYBOARD_LL, _proc, hMod, 0);
+        if (_hookId == IntPtr.Zero)
+        {
+            int err = Marshal.GetLastWin32Error();
+            throw new InvalidOperationException($"SetWindowsHookEx (WH_KEYBOARD_LL={WH_KEYBOARD_LL}) failed with Win32 error code {err}. Expected non-zero hook handle.");
+        }
     }
 
     /// <summary>
     /// Stops the global keyboard hook.
+    /// Usage example: recordHook.Stop();
     /// </summary>
     public void Stop()
     {
-        if (_hookId == IntPtr.Zero)
-        {
-            return;
-        }
+        if (_hookId == IntPtr.Zero) return;
         UnhookWindowsHookEx(_hookId);
         _hookId = IntPtr.Zero;
         _proc = null;

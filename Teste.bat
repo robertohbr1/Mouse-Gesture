@@ -5,7 +5,7 @@ echo   Executando testes unitários do MouseKeyb
 echo ===================================================
 echo.
 
-dotnet test
+dotnet test MouseKeyb.Tests/MouseKeyb.Tests.csproj
 if %errorlevel% neq 0 (
     echo.
     echo [ERRO] Um ou mais testes falharam!

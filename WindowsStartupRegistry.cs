@@ -11,6 +11,7 @@ public class WindowsStartupRegistry : IStartupRegistry
 
     /// <summary>
     /// Adds or updates the registry key to execute the application on Windows startup.
+    /// Usage example: registry.SetStartup("MouseKeyb", "C:\\app\\MouseKeyb.exe");
     /// </summary>
     public void SetStartup(string appName, string executablePath)
     {
@@ -20,6 +21,7 @@ public class WindowsStartupRegistry : IStartupRegistry
 
     /// <summary>
     /// Removes the registry key so the application does not execute on Windows startup.
+    /// Usage example: registry.RemoveStartup("MouseKeyb");
     /// </summary>
     public void RemoveStartup(string appName)
     {

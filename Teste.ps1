@@ -3,7 +3,7 @@ Write-Host "   Executando testes unitários do MouseKeyb         " -ForegroundCo
 Write-Host "===================================================" -ForegroundColor Cyan
 Write-Host ""
 
-dotnet test
+dotnet test MouseKeyb.Tests/MouseKeyb.Tests.csproj
 if ($LASTEXITCODE -ne 0) {
     Write-Host ""
     Write-Host "[ERRO] Um ou mais testes falharam!" -ForegroundColor Red

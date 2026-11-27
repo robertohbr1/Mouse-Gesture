@@ -153,25 +153,13 @@ public class KeyboardSimulator
     private NativeInput.INPUT CreateInput(ushort virtualKey, uint flags)
     {
         ushort scanCode = (ushort)NativeInput.MapVirtualKey(virtualKey, 0);
-        uint finalFlags = flags;
-        if (IsExtendedKey(virtualKey))
-        {
-            finalFlags |= KEYEVENTF_EXTENDEDKEY;
-        }
-
+        uint finalFlags = IsExtendedKey(virtualKey) ? (flags | KEYEVENTF_EXTENDEDKEY) : flags;
         return new NativeInput.INPUT
         {
             type = NativeInput.INPUT_KEYBOARD,
             U = new NativeInput.InputUnion
             {
-                ki = new NativeInput.KEYBDINPUT
-                {
-                    wVk = virtualKey,
-                    wScan = scanCode,
-                    dwFlags = finalFlags,
-                    time = 0,
-                    dwExtraInfo = UIntPtr.Zero
-                }
+                ki = new NativeInput.KEYBDINPUT { wVk = virtualKey, wScan = scanCode, dwFlags = finalFlags }
             }
         };
     }

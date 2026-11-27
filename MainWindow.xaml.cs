@@ -48,22 +48,27 @@ public partial class MainWindow : Window
 
     private void AddMappingButton_Click(object sender, RoutedEventArgs e)
     {
-        string uniquePattern = GetUniqueDefaultPattern();
-        var newMapping = new GestureMapping
+        var newMapping = CreateDefaultMapping(GetUniqueDefaultPattern());
+        Mappings.Add(newMapping);
+        SelectAndScrollToMapping(newMapping);
+    }
+
+    private static GestureMapping CreateDefaultMapping(string pattern)
+    {
+        return new GestureMapping
         {
             ActionName = "Novo Atalho",
-            Pattern = uniquePattern,
-            Keys = new List<KeyStroke> 
-            { 
-                new() { Vk = 0x11, Name = "Ctrl" }, 
-                new() { Vk = 0x43, Name = "C" } 
-            }
+            Pattern = pattern,
+            Keys = new List<KeyStroke> { new() { Vk = 0x11, Name = "Ctrl" }, new() { Vk = 0x43, Name = "C" } }
         };
-        Mappings.Add(newMapping);
+    }
+
+    private void SelectAndScrollToMapping(GestureMapping mapping)
+    {
         Dispatcher.BeginInvoke(new Action(() =>
         {
-            MappingsListBox.SelectedItem = newMapping;
-            MappingsListBox.ScrollIntoView(newMapping);
+            MappingsListBox.SelectedItem = mapping;
+            MappingsListBox.ScrollIntoView(mapping);
         }), System.Windows.Threading.DispatcherPriority.Background);
     }
 

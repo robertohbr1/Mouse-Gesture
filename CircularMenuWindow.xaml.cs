@@ -174,45 +174,56 @@ public partial class CircularMenuWindow : Window
         System.Windows.MessageBox.Show("Erro ao executar o programa.", "MouseKeyb", MessageBoxButton.OK, MessageBoxImage.Error);
     }
 
-    private static (string File, string Args) ParseCommandLine(string commandLine)
+    /// <summary>
+    /// Splits a command line string into an executable file path and its arguments.
+    /// Usage example: var (file, args) = CircularMenuWindow.ParseCommandLine("\"C:\\app.exe\" --flag");
+    /// </summary>
+    public static (string File, string Args) ParseCommandLine(string commandLine)
     {
         string trimmed = commandLine.Trim();
-        if (trimmed.StartsWith("\""))
+        if (trimmed.StartsWith("\"") && TryParseQuotedCommand(trimmed, out var quotedResult))
         {
-            int nextQuote = trimmed.IndexOf("\"", 1);
-            if (nextQuote != -1)
-            {
-                string file = trimmed.Substring(1, nextQuote - 1).Trim();
-                string args = trimmed.Substring(nextQuote + 1).Trim();
-                return (file, args);
-            }
+            return quotedResult;
         }
+        return SplitAtFirstSpace(trimmed);
+    }
+
+    private static bool TryParseQuotedCommand(string trimmed, out (string File, string Args) result)
+    {
+        int nextQuote = trimmed.IndexOf("\"", 1);
+        if (nextQuote == -1)
+        {
+            result = default;
+            return false;
+        }
+        result = (trimmed[1..nextQuote].Trim(), trimmed[(nextQuote + 1)..].Trim());
+        return true;
+    }
+
+    private static (string File, string Args) SplitAtFirstSpace(string trimmed)
+    {
         int firstSpace = trimmed.IndexOf(" ");
-        if (firstSpace != -1)
+        if (firstSpace == -1)
         {
-            string file = trimmed.Substring(0, firstSpace).Trim();
-            string args = trimmed.Substring(firstSpace + 1).Trim();
-            return (file, args);
+            return (trimmed, string.Empty);
         }
-        return (trimmed, string.Empty);
+        return (trimmed[..firstSpace].Trim(), trimmed[(firstSpace + 1)..].Trim());
     }
 
     private void ListButton_Click(object sender, RoutedEventArgs e)
     {
         _isConfiguring = true;
         var listWindow = new CommandListWindow { Owner = this };
-        if (listWindow.ShowDialog() == true && listWindow.SelectedMapping != null)
-        {
-            if (System.Windows.Application.Current is App app)
-            {
-                app.SimulateGestureMapping(listWindow.SelectedMapping);
-            }
-            CloseWindow();
-        }
-        else
+        if (listWindow.ShowDialog() != true || listWindow.SelectedMapping == null)
         {
             _isConfiguring = false;
+            return;
         }
+        if (System.Windows.Application.Current is App app)
+        {
+            app.SimulateGestureMapping(listWindow.SelectedMapping);
+        }
+        CloseWindow();
     }
 
     private void ConfigButton_Click(object sender, RoutedEventArgs e)

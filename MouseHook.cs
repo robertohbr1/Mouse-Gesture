@@ -103,7 +103,7 @@ public class MouseHook
         if (_hookId == IntPtr.Zero)
         {
             int err = Marshal.GetLastWin32Error();
-            throw new InvalidOperationException($"SetWindowsHookEx failed with error code: {err}.");
+            throw new InvalidOperationException($"SetWindowsHookEx (WH_MOUSE_LL={WH_MOUSE_LL}) failed with error code: {err}. Expected non-zero hook handle.");
         }
     }
 
@@ -117,12 +117,13 @@ public class MouseHook
         {
             return;
         }
+        IntPtr previousId = _hookId;
         bool result = UnhookWindowsHookEx(_hookId);
         _hookId = IntPtr.Zero;
         _proc = null;
         if (!result)
         {
-            throw new InvalidOperationException("Failed to uninstall the mouse hook.");
+            throw new InvalidOperationException($"Failed to uninstall mouse hook with handle {previousId}. Expected UnhookWindowsHookEx to return true.");
         }
     }
 

@@ -1,0 +1,94 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <sys:String x:Key="Str_AppTitle">MouseKeyb - Gestos de Mouse e Atalhos</sys:String>
+    <sys:String x:Key="Str_Subtitle">Desenhe gestos de 4 direções com o mouse para executar atalhos e ações</sys:String>
+
+    <sys:String x:Key="Str_Tray_Settings">Configurações</sys:String>
+    <sys:String x:Key="Str_Tray_CircularMenu">Menu Circular</sys:String>
+    <sys:String x:Key="Str_Tray_Pause">Pausar MouseKeyb</sys:String>
+    <sys:String x:Key="Str_Tray_Resume">Retomar MouseKeyb</sys:String>
+    <sys:String x:Key="Str_Tray_Exit">Sair</sys:String>
+    <sys:String x:Key="Str_Tray_AlreadyRunning">O MouseKeyb já está rodando em segundo plano. Verifique o ícone na bandeja.</sys:String>
+    <sys:String x:Key="Str_Tray_PausedTip">MouseKeyb pausado.</sys:String>
+    <sys:String x:Key="Str_Tray_ResumedTip">MouseKeyb ativo.</sys:String>
+
+    <sys:String x:Key="Str_Tab_Gestures">Gestos &amp; Perfis</sys:String>
+    <sys:String x:Key="Str_Tab_CircularMenu">Menu Circular</sys:String>
+    <sys:String x:Key="Str_Tab_Triggers">Gatilhos &amp; Exclusões</sys:String>
+    <sys:String x:Key="Str_Tab_Appearance">Aparência &amp; Geral</sys:String>
+
+    <sys:String x:Key="Str_Profile_Label">Perfil Ativo:</sys:String>
+    <sys:String x:Key="Str_Profile_Global">Global (Padrão)</sys:String>
+    <sys:String x:Key="Str_Profile_New">+ Perfil</sys:String>
+    <sys:String x:Key="Str_Profile_EditProcesses">Processos</sys:String>
+    <sys:String x:Key="Str_Profile_Delete">Excluir Perfil</sys:String>
+    <sys:String x:Key="Str_Profile_ProcessesLabel">Processos vinculados (separados por vírgula, ex: chrome.exe, msedge.exe):</sys:String>
+
+    <sys:String x:Key="Str_Search_Placeholder">Buscar por nome, gesto ou ação...</sys:String>
+    <sys:String x:Key="Str_Btn_NewGesture">+ Novo Gesto</sys:String>
+    <sys:String x:Key="Str_Btn_RecordKeys">Gravar Teclas</sys:String>
+    <sys:String x:Key="Str_Btn_DrawGesture">Desenhar Gesto</sys:String>
+    <sys:String x:Key="Str_Btn_Test">Testar</sys:String>
+    <sys:String x:Key="Str_Btn_Delete">Excluir</sys:String>
+    <sys:String x:Key="Str_Btn_Save">Salvar Configurações</sys:String>
+    <sys:String x:Key="Str_Btn_Cancel">Cancelar</sys:String>
+    <sys:String x:Key="Str_Btn_Apply">Aplicar</sys:String>
+    <sys:String x:Key="Str_Btn_Close">Fechar</sys:String>
+
+    <sys:String x:Key="Str_Gesture_Label">Gesto:</sys:String>
+    <sys:String x:Key="Str_Action_Type">Tipo de Ação:</sys:String>
+    <sys:String x:Key="Str_Action_Payload">Atalho / Comando / Texto:</sys:String>
+    <sys:String x:Key="Str_Legend_Title">Legenda dos Traços (4 direções):</sys:String>
+    <sys:String x:Key="Str_Legend_Body">• U = Para Cima (Up)&#x0a;• D = Para Baixo (Down)&#x0a;• L = Para Esquerda (Left)&#x0a;• R = Para Direita (Right)</sys:String>
+
+    <sys:String x:Key="Str_Circular_ButtonsPerPage">Botões por página (4–12):</sys:String>
+    <sys:String x:Key="Str_Circular_BackgroundMode">Fundo do Menu Circular:</sys:String>
+    <sys:String x:Key="Str_Circular_CustomImage">Imagem personalizada:</sys:String>
+    <sys:String x:Key="Str_Circular_AddButton">+ Botão</sys:String>
+    <sys:String x:Key="Str_Circular_List">Lista</sys:String>
+    <sys:String x:Key="Str_Circular_Config">Config</sys:String>
+    <sys:String x:Key="Str_Circular_Exit">Sair</sys:String>
+
+    <sys:String x:Key="Str_Trigger_GestureButton">Botão do mouse para gestos:</sys:String>
+    <sys:String x:Key="Str_Trigger_CircularCombo">Atalho do Menu Circular:</sys:String>
+    <sys:String x:Key="Str_Trigger_PauseHotkey">Atalho global para Pausar/Retomar:</sys:String>
+    <sys:String x:Key="Str_Trigger_EnablePauseHotkey">Habilitar atalho global de pausa</sys:String>
+    <sys:String x:Key="Str_Exclusion_Fullscreen">Desativar gestos em aplicativos em tela cheia</sys:String>
+    <sys:String x:Key="Str_Exclusion_Title">Processos Excluídos (jogos ou apps onde gestos não disparam):</sys:String>
+    <sys:String x:Key="Str_Exclusion_Add">Adicionar</sys:String>
+    <sys:String x:Key="Str_Exclusion_PickRunning">Capturar de janela aberta</sys:String>
+
+    <sys:String x:Key="Str_General_Threshold">Limiar de Movimento (px):</sys:String>
+    <sys:String x:Key="Str_General_TrailColor">Cor do Rastro (Hex):</sys:String>
+    <sys:String x:Key="Str_General_MatchColor">Cor de Destaque (Hex):</sys:String>
+    <sys:String x:Key="Str_General_TrailThickness">Espessura do Rastro:</sys:String>
+    <sys:String x:Key="Str_General_TrailFade">Duração do Fade (ms):</sys:String>
+    <sys:String x:Key="Str_General_LivePreview">Exibir pré-visualização da ação ao desenhar</sys:String>
+    <sys:String x:Key="Str_General_DirectionHints">Exibir dicas direcionais ao pausar o gesto</sys:String>
+    <sys:String x:Key="Str_General_MinimizeToTray">Minimizar para a bandeja ao fechar</sys:String>
+    <sys:String x:Key="Str_General_StartWithWindows">Iniciar com o Windows</sys:String>
+    <sys:String x:Key="Str_General_Language">Idioma:</sys:String>
+    <sys:String x:Key="Str_General_Import">Importar...</sys:String>
+    <sys:String x:Key="Str_General_Export">Exportar...</sys:String>
+    <sys:String x:Key="Str_General_Reset">Restaurar Padrões</sys:String>
+
+    <sys:String x:Key="Str_Footer_Dirty">● Alterações não salvas</sys:String>
+    <sys:String x:Key="Str_Footer_Saved">✓ Configurações salvas</sys:String>
+
+    <sys:String x:Key="Str_Recorder_Title">Gravando Atalho de Teclado</sys:String>
+    <sys:String x:Key="Str_Recorder_Hint">Pressione as teclas no seu teclado físico...</sys:String>
+    <sys:String x:Key="Str_DrawGesture_Title">Desenhe o Gesto com o Mouse</sys:String>
+    <sys:String x:Key="Str_DrawGesture_Hint">Segure o botão esquerdo nesta área, desenhe o movimento e solte.</sys:String>
+    <sys:String x:Key="Str_CommandList_Title">Lista de Comandos Disponíveis</sys:String>
+    <sys:String x:Key="Str_ButtonConfig_Title">Configurar Botão do Menu</sys:String>
+
+    <sys:String x:Key="Str_Msg_Saved">Configurações salvas!</sys:String>
+    <sys:String x:Key="Str_Msg_DuplicatePattern">O gesto '{0}' já está em uso neste perfil.</sys:String>
+    <sys:String x:Key="Str_Msg_InvalidPattern">O gesto deve conter apenas as letras U, D, L e R.</sys:String>
+    <sys:String x:Key="Str_Msg_ConfirmReset">Deseja restaurar todas as configurações e gestos para o padrão de fábrica?</sys:String>
+    <sys:String x:Key="Str_Msg_Imported">Configurações importadas com sucesso!</sys:String>
+    <sys:String x:Key="Str_Msg_Exported">Configurações exportadas com sucesso!</sys:String>
+
+</ResourceDictionary>

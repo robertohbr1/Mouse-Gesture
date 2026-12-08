@@ -1,69 +1,98 @@
 # MouseKeyb
 
-**MouseKeyb** é um simulador global de atalhos de teclado via gestos de mouse para Windows, desenvolvido em C# com WPF e .NET 10. 
+**MouseKeyb** é um simulador global de atalhos e ações via gestos de mouse (4 direções: `U`, `D`, `L`, `R`) e menu circular rápido para Windows, desenvolvido em C# com WPF e .NET 10.
 
-Ao segurar o **botão direito do mouse** e desenhar um gesto na tela (como arrastar para baixo), o sistema intercepta o movimento, renderiza um rastro brilhante neon e simula um atalho de teclado correspondente (ex: `<Ctrl>W` para fechar abas do Chrome ou fechar o programa ativo).
+> [!NOTE]
+> O vídeo de demonstração [`Apresentacao.mp4`](Apresentacao.mp4) foi mantido no repositório para referência visual, porém **está desatualizado** e ainda não reflete os recursos adicionados na versão 2.0 (perfis por aplicativo, ações ricas, menu circular paginado, pré-visualização ao vivo, etc.).
 
 ---
 
 ## 🚀 Recursos principais
 
-- **Menu Circular de Atalhos Rápidos**: Atalho global (`Ctrl` + `Botão Direito do Mouse`) que exibe um menu circular com 6 botões customizáveis em cima de uma imagem de blocos Lego, incluindo botões centrais de acesso rápido para **Lista**, **Configuração** e **Saída**.
-- **Visualização e Execução por Lista (`CommandListWindow`)**: Um botão central **Lista** abre um painel modal moderno e escuro com a listagem de todos os comandos e gestos configurados. A lista é totalmente interativa e clicável: selecionar qualquer item executa instantaneamente o atalho de teclado correspondente. O modal também suporta fechamento rápido pressionando a tecla `Esc`.
-- **Centralização Automática do Cursor**: Posiciona o ponteiro do mouse exatamente no centro do menu circular assim que ele é aberto, otimizando a velocidade e precisão de seleção dos comandos.
-- **Configuração Dinâmica de Botões**: Clique com o **botão direito** em qualquer um dos 6 botões circulares para abrir um modal de configuração e definir o texto do botão (ajustado via `Viewbox`) e o comando associado (com suporte a argumentos/parâmetros de linha de comando).
-- **Execução Automática**: Clique com o **botão esquerdo** no botão configurado para iniciar o programa correspondente instantaneamente com seus parâmetros associados.
-- **Gestos de Múltiplos Traços**: Combinações de direções (Cima `U`, Baixo `D`, Esquerda `L`, Direita `R`), permitindo gestos complexos como `DR` (Baixo-Direita) ou `UL` (Cima-Esquerda).
-- **Rastro Visual Neon & Realce de Direção**: Desenha uma linha brilhante ciano semi-transparente que acompanha o cursor e destaca com a cor verde a ação correspondente quando um movimento de liberação é detectado.
-- **Não Rouba Foco**: A tela de desenho usa o estilo estendido `WS_EX_NOACTIVATE` do Windows, garantindo que o foco continue no programa ativo.
-- **Gravador de Atalhos com Hook Global**: Painel administrativo escuro e moderno que utiliza um hook de teclado de baixo nível (`WH_KEYBOARD_LL`) temporário para capturar atalhos de teclado de forma isolada, limpa e segura (sem disparar ações em outros programas).
-- **Validação de Gestos Únicos**: Previne a criação de gestos duplicados por engano, exibindo um alerta visual e revertendo automaticamente para o padrão original ou seguro, além de normalizar letras para maiúsculas e remover espaços extras.
-- **Execução em Segundo Plano**: Minimiza-se nativamente para a bandeja do sistema (System Tray).
-- **Instância Única (Single Instance)**: Proteção por `Mutex` que impede a execução de instâncias duplicadas e evita conflito de ganchos do Windows.
-- **Inicialização Automática com o Windows**: Opção configurável diretamente na tela de configurações globais para iniciar o aplicativo automaticamente quando o Windows iniciar (gerenciada de forma segura através do registro do Windows).
+- **Gestos de 4 Direções (`U`, `D`, `L`, `R`)**: Reconhecimento preciso por segmentos ortogonais com limiar configurável (`SegmentThreshold`).
+- **Perfis por Aplicativo**: Configure gestos específicos por processo (ex.: `chrome.exe`, `code.exe`) com fallback automático para o perfil **Global**.
+- **Lista de Exclusão & Modo Tela Cheia**: Desative automaticamente a interceptação em jogos ou aplicativos específicos e opcionalmente em qualquer aplicativo em tela cheia.
+- **Ações Ricas (além de atalhos)**:
+  - **KeyboardShortcut**: Simulação de atalhos e macros sequenciais com suporte a `Delay(ms)` e teclas estendidas (`Win`, `F1`–`F24`, mídia, etc.).
+  - **RunProgram**: Execução de programas com argumentos.
+  - **OpenUrl**: Abertura de links no navegador padrão.
+  - **PasteText**: Cola snippets de texto fixo na janela ativa.
+  - **MediaControl**: Volume (`VolumeUp`, `VolumeDown`, `VolumeMute`), `PlayPause`, `NextTrack`, `PreviousTrack` e `Stop`.
+  - **Brightness**: Ajuste de brilho em modo melhor esforço (DDC/CI com fallback WMI para notebooks).
+- **Menu Circular Configurável**:
+  - Acionamento configurável (padrão `Ctrl` + `Botão Direito`) com centralização automática no monitor do cursor.
+  - Quantidade de botões por página ajustável (**4 a 12**), **múltiplas páginas** (scroll do mouse ou setas `<` `>`), extração automática de ícones de `.exe` e fundo configurável (`DefaultImage`, `DarkVector` ou `CustomImage`).
+- **Lista Rápida com Busca (`CommandListWindow`)**: Filtro instantâneo por nome, gesto, ação ou perfil, com navegação por teclado (`↑`/`↓`, `Enter`, `Esc`).
+- **Rastro Neon Personalizável & Pré-visualização ao Vivo**: Cor, espessura, duração de fade, dicas direcionais após pausa e badge em tempo real mostrando `Padrão → Ação` enquanto o gesto é desenhado (com suporte completo a DPI e múltiplos monitores).
+- **Gravador de Teclas e Desenho de Gestos**: Capture combinações com `WH_KEYBOARD_LL` ou desenhe o gesto diretamente com o mouse na janela de configuração, além do botão **Testar**.
+- **Gatilhos e Pausa Global**: Escolha o botão do mouse para gestos (`Right`, `Middle`, `XButton1`, `XButton2`), configure atalho global para **Pausar/Retomar** e acompanhe o estado pelo ícone dinâmico na bandeja do sistema.
+- **Importar, Exportar e Persistência Resiliente**: Escrita atômica de `settings.json`, backup automático (`.bak`) em caso de JSON corrompido e migração automática de schema (v1 → v2).
+- **Internacionalização (i18n)**: Interface disponível em **Português (Brasil)** (`pt-BR`) e **Inglês (US)** (`en-US`).
 
 ---
 
-## 🛠️ Tecnologia e Arquitetura
+## 📁 Estrutura do Projeto
 
-- **Interface**: WPF (Windows Presentation Foundation) com design escuro personalizado.
-- **Integração com Windows API**:
-  - `SetWindowsHookEx` (gancho global `WH_MOUSE_LL` para detectar cliques e arrastos fora da janela do app).
-  - `SendInput` (simulação de teclado compatível com 64 bits de forma nativa).
-  - `MapVirtualKey` (mapeamento de teclas virtuais para scan codes de teclado físico, aumentando a compatibilidade com navegadores).
+```text
+├── Models/          # Modelos de configuração, perfis, gatilhos e ações
+├── Core/            # Reconhecedor de gestos, resolvedor de perfis e parser CLI
+├── Hooks/           # Hooks Win32 de mouse/teclado e hotkey global
+├── Services/        # Persistência, execução de ações, simulador, i18n, logs e ícones
+├── UI/              # Janelas WPF, tema escuro compartilhado e dicionários de idioma
+├── scripts/         # Scripts PowerShell de build, testes, execução e publicação
+├── installer/       # Script de instalador Inno Setup
+├── Properties/      # Perfis de publicação (win-x64 single-file)
+├── .github/         # Workflow de CI (build e testes automatizados)
+└── MouseKeyb.Tests/ # Suíte de testes automatizados (xUnit)
+```
 
 ---
 
 ## 📋 Pré-requisitos
 
 - **Sistema Operacional**: Windows 10 / 11 (64 bits recomendado).
-- **Ambiente de desenvolvimento**: [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) instalado.
+- **SDK**: [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ---
 
-## ⚙️ Instalação e Execução
+## ⚙️ Compilação, Execução e Publicação
 
-### Compilar e Rodar o Projeto
-Abra o prompt de comando (ou PowerShell) no diretório do projeto e execute:
+Execute os comandos a partir da raiz do repositório:
+
 ```powershell
-dotnet run --project MouseKeyb.csproj
+# Rodar diretamente
+./scripts/run.ps1
+
+# Compilar Debug e Release
+./scripts/build.ps1
+
+# Executar todos os testes automatizados
+./scripts/test.ps1
+
+# Publicar executável single-file (win-x64)
+./scripts/publish.ps1
 ```
 
-### Compilação de Produção (Release)
-Para compilar a versão otimizada de alta performance:
+Ou diretamente via `dotnet`:
+
 ```powershell
-dotnet build -c Release
+dotnet build MouseKeyb.csproj -c Release
+dotnet test MouseKeyb.Tests/MouseKeyb.Tests.csproj
 ```
-O executável final estará disponível em:
-`bin/Release/net10.0-windows/MouseKeyb.exe`
+
+### Instalador e Integração Contínua (CI)
+
+- **Instalador Windows**: O script Inno Setup está em [`installer/MouseKeyb.iss`](installer/MouseKeyb.iss) e empacota a saída publicada pelo perfil [`Properties/PublishProfiles/Release-win-x64.pubxml`](Properties/PublishProfiles/Release-win-x64.pubxml).
+- **GitHub Actions**: O workflow [`ci.yml`](.github/workflows/ci.yml) executa restore, build em Release e toda a suíte de testes no Windows a cada `push` ou `pull_request` para `main` / `master`.
 
 ### Criar Atalho no Desktop
-Você pode gerar o atalho no Desktop automaticamente rodando este script rápido no PowerShell:
+
 ```powershell
 $desktop = [System.Environment]::GetFolderPath('Desktop')
-$target = "C:\Projetos\MouseKeyb\bin\Release\net10.0-windows\MouseKeyb.exe"
-$workingDir = "C:\Projetos\MouseKeyb\bin\Release\net10.0-windows"
-$shortcutPath = [System.IO.Path]::Combine($desktop, "MouseKeyb.lnk")
+$repoRoot = (Get-Location).Path
+$target = Join-Path $repoRoot "bin\Release\net10.0-windows\MouseKeyb.exe"
+$workingDir = Split-Path $target -Parent
+$shortcutPath = Join-Path $desktop "MouseKeyb.lnk"
 $wshell = New-Object -ComObject WScript.Shell
 $shortcut = $wshell.CreateShortcut($shortcutPath)
 $shortcut.TargetPath = $target
@@ -73,28 +102,11 @@ $shortcut.Save()
 
 ---
 
-## 🧪 Testes Unitários e Integração
-
-O projeto possui uma suíte de testes robusta utilizando xUnit que cobre diversos componentes vitais:
-
-- **Reconhecimento de Gestos (`GestureRecognizerTests.cs`)**: Valida o algoritmo de identificação de trajetórias e direções (Cima `U`, Baixo `D`, Esquerda `L`, Direita `R`) e as margens de tolerância de pixels (`SegmentThreshold`).
-- **Análise de Teclas (`KeysParsingTests.cs`)**: Garante a tradução correta das strings de atalhos em eventos estruturados (como pressionar/soltar teclas de modificação).
-- **Ciclo de Vida e Bandeja do Sistema (`TrayMenuTests.cs`)**: Testa a integração de janelas no WPF, comportamento de ocultar/minimizar janelas ao fechar e interação com itens do menu do System Tray.
-- **Intercepção Global (`MouseHookTests.cs`)**: Verifica a ativação e comportamento do gancho global de mouse de baixo nível.
-- **Inicialização do Sistema (`StartupServiceTests.cs`)**: Valida o registro e remoção das chaves de inicialização automática no registro do Windows de forma mockada.
-
-Para rodar todos os testes automatizados da aplicação:
-```powershell
-dotnet test MouseKeyb.Tests/MouseKeyb.Tests.csproj
-```
-
----
-
 ## 🎮 Gestos Padrão Configurados
 
-O sistema já vem pré-configurado com uma série de gestos e atalhos úteis:
+O sistema já vem pré-configurado com os seguintes gestos globais:
 
-| Nome do Comando (Programa) | Movimento (Gesto) | Combinação de Teclas | Descrição do Atalho |
+| Nome do Comando | Movimento (Gesto) | Combinação de Teclas | Descrição do Atalho |
 | :--- | :---: | :--- | :--- |
 | **Browser - Fechar Aba** | `D` *(Down)* | `<Ctrl>+W` | Fecha a aba ativa do navegador |
 | **Browser - Voltar** | `L` *(Left)* | `<Alt>+Left` | Volta à página anterior |
@@ -110,27 +122,77 @@ O sistema já vem pré-configurado com uma série de gestos e atalhos úteis:
 
 ---
 
-## 📂 Estrutura de Arquivos de Configuração
+## 🧪 Testes Automatizados
 
-As configurações e mapeamentos são serializados em formato JSON e salvos na pasta de dados locais do usuário:
-`%APPDATA%\MouseKeyb\settings.json`
+A suíte em `MouseKeyb.Tests/` utiliza **xUnit** (11 arquivos, 50 testes) cobrindo:
 
-**Exemplo de Configuração:**
+- **Reconhecimento e Validação (`GestureRecognizerTests.cs`, `PatternValidationTests.cs`)**: Trajetórias em 4 direções (`U`, `D`, `L`, `R`), limiares e validação de tokens.
+- **Análise de Teclas e CLI (`KeysParsingTests.cs`)**: Conversão de atalhos, `Delay(ms)`, `F1–F24`, teclas de mídia, `LWin`/`RWin` e parsing de argumentos.
+- **Hook de Mouse (`MouseHookTests.cs`, `MouseHookAdvancedTests.cs`)**: Botões `Right`, `Middle`, `XButton1`, `XButton2`, menu circular configurável, `SyntheticEventTag` e timeout de watchdog.
+- **Simulação e Execução (`KeyboardSimulatorTests.cs`, `ActionExecutorTests.cs`)**: `INativeInput` fake, teclas estendidas, liberação de modificadores em `finally` e execução dos 6 `ActionType`s.
+- **Perfis e Persistência (`ProfileResolverTests.cs`, `SettingsStoreTests.cs`)**: Perfis por processo, fallback Global, exclusões, tela cheia, escrita atômica, backup `.bak`, migração v1→v2 e import/export.
+- **Ciclo de Vida e Startup (`TrayMenuTests.cs`, `StartupServiceTests.cs`)**: Bandeja do sistema, minimização/fechamento de janela e registro de inicialização com o Windows.
+
+---
+
+## 📂 Arquivos de Configuração e Logs
+
+- **Configurações**: `%APPDATA%\MouseKeyb\settings.json` (com backup automático em `settings.json.bak` se houver erro de leitura).
+- **Logs estruturados (JSON)**: `%LOCALAPPDATA%\MouseKeyb\logs\mousekeyb.log` (rotação automática a cada 2 MB).
+
+**Exemplo de Configuração (`settings.json` — Schema v2):**
+
 ```json
 {
+  "Version": 2,
   "Mappings": [
     {
       "Pattern": "D",
       "ActionName": "Browser - Fechar Aba",
+      "ActionType": "KeyboardShortcut",
+      "ActionPayload": "",
       "Keys": [
-        { "Vk": 162, "Name": "Ctrl", "Type": "Down" },
-        { "Vk": 87, "Name": "W", "Type": "Press" },
-        { "Vk": 162, "Name": "Ctrl", "Type": "Up" }
+        { "Vk": 162, "Name": "Ctrl", "Type": "Down", "DelayMs": 0 },
+        { "Vk": 87, "Name": "W", "Type": "Press", "DelayMs": 0 },
+        { "Vk": 162, "Name": "Ctrl", "Type": "Up", "DelayMs": 0 }
       ]
     }
   ],
+  "Profiles": [
+    {
+      "Id": "chrome-profile",
+      "Name": "Chrome",
+      "Enabled": true,
+      "ProcessNames": ["chrome.exe"],
+      "Mappings": []
+    }
+  ],
+  "ExcludedProcesses": ["game.exe"],
+  "DisableInFullscreen": false,
   "SegmentThreshold": 40.0,
-  "StartWithWindows": false
+  "StartWithWindows": false,
+  "MinimizeToTray": true,
+  "Language": "pt-BR",
+  "Triggers": {
+    "GestureButton": "Right",
+    "CircularMenuModifier": "Ctrl",
+    "CircularMenuButton": "Right",
+    "TogglePauseHotkey": "Ctrl+Alt+P",
+    "EnableTogglePauseHotkey": false
+  },
+  "Trail": {
+    "ColorHex": "#FF00D2FF",
+    "MatchColorHex": "#FF00E676",
+    "Thickness": 5.0,
+    "FadeDurationMs": 300,
+    "ShowLivePreview": true,
+    "ShowDirectionHints": true
+  },
+  "CircularMenu": {
+    "ButtonsPerPage": 6,
+    "BackgroundMode": "DefaultImage",
+    "CustomBackgroundPath": ""
+  }
 }
 ```
 
@@ -138,4 +200,4 @@ As configurações e mapeamentos são serializados em formato JSON e salvos na p
 
 ## 📄 Licença
 
-Este projeto é de código aberto sob a licença [MIT](LICENSE).
+Este projeto é distribuído sob a licença MIT — veja o arquivo [LICENSE](LICENSE).

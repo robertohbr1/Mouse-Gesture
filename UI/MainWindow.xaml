@@ -1,0 +1,608 @@
+<Window x:Class="MouseKeyb.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:MouseKeyb"
+        Title="{DynamicResource Str_AppTitle}"
+        Height="680" Width="1020"
+        MinHeight="580" MinWidth="900"
+        Background="#0C0C0E"
+        Foreground="#FFFFFF"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize"
+        Closing="Window_Closing">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
+
+    <Grid>
+        <Grid Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="MouseKeyb" FontSize="26" FontWeight="Bold">
+                        <TextBlock.Foreground>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#FF00D2FF" Offset="0"/>
+                                <GradientStop Color="#FF9D00FF" Offset="1"/>
+                            </LinearGradientBrush>
+                        </TextBlock.Foreground>
+                    </TextBlock>
+                    <TextBlock Text="{DynamicResource Str_Subtitle}" Foreground="#8F8F9D" FontSize="13" Margin="0,3,0,0"/>
+                </StackPanel>
+
+                <Button Grid.Column="1" Content="{DynamicResource Str_Btn_NewGesture}"
+                        Style="{StaticResource ModernButtonStyle}"
+                        Click="AddMappingButton_Click" Height="36" VerticalAlignment="Center"/>
+            </Grid>
+
+            <!-- Tabbed Content -->
+            <TabControl Grid.Row="1" Style="{StaticResource ModernTabControlStyle}">
+                <!-- TAB 1: GESTURES & PROFILES -->
+                <TabItem Header="{DynamicResource Str_Tab_Gestures}" Style="{StaticResource ModernTabItemStyle}">
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="260"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0" Margin="0,0,15,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Profile selector bar -->
+                            <Border Grid.Row="0" Background="#16161A" BorderBrush="#24242C" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                                <DockPanel LastChildFill="False">
+                                    <TextBlock Text="{DynamicResource Str_Profile_Label}" Foreground="#8F8F9D" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <ComboBox x:Name="ProfileComboBox" Width="210" Style="{StaticResource ModernComboBoxStyle}"
+                                              SelectionChanged="ProfileComboBox_SelectionChanged" Margin="0,0,8,0"/>
+                                    <Button Content="{DynamicResource Str_Profile_New}" Style="{StaticResource SecondaryButtonStyle}"
+                                            Padding="10,5" Margin="0,0,6,0" Click="NewProfile_Click"/>
+                                    <Button x:Name="EditProfileBtn" Content="{DynamicResource Str_Profile_EditProcesses}" Style="{StaticResource SecondaryButtonStyle}"
+                                            Padding="10,5" Margin="0,0,6,0" Click="EditProfile_Click"/>
+                                    <Button x:Name="DeleteProfileBtn" Content="{DynamicResource Str_Profile_Delete}" Style="{StaticResource DangerButtonStyle}"
+                                            Padding="10,5" Click="DeleteProfile_Click"/>
+                                </DockPanel>
+                            </Border>
+
+                            <!-- Search filter -->
+                            <Grid Grid.Row="1" Margin="0,0,0,10">
+                                <TextBox x:Name="MappingsSearchBox" Style="{StaticResource ModernTextBoxStyle}"
+                                         TextChanged="MappingsSearchBox_TextChanged"
+                                         GotFocus="TextBox_GotFocus" LostFocus="TextBox_LostFocus"/>
+                                <TextBlock x:Name="MappingsSearchPlaceholder" Text="{DynamicResource Str_Search_Placeholder}"
+                                           Foreground="#6A6A7A" IsHitTestVisible="False" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                            </Grid>
+
+                            <!-- Gesture Mappings List -->
+                            <ListBox x:Name="MappingsListBox" Grid.Row="2"
+                                     Background="Transparent" BorderThickness="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Background" Value="#16161A"/>
+                                        <Setter Property="Margin" Value="0,0,0,8"/>
+                                        <Setter Property="Padding" Value="12"/>
+                                        <Setter Property="BorderBrush" Value="#24242C"/>
+                                        <Setter Property="BorderThickness" Value="1"/>
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border Background="{TemplateBinding Background}"
+                                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                                            CornerRadius="8"
+                                                            Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter/>
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type local:GestureMapping}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="135"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBox Text="{Binding ActionName, UpdateSourceTrigger=PropertyChanged}"
+                                                             Style="{StaticResource ModernTextBoxStyle}"
+                                                             FontWeight="SemiBold" Margin="0,0,8,0"
+                                                             GotFocus="TextBox_GotFocus" LostFocus="TextBox_LostFocus"/>
+                                                    <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBoxStyle}"
+                                                              ItemsSource="{x:Static local:MainWindow.AvailableActionTypes}"
+                                                              SelectedItem="{Binding ActionType, Mode=TwoWay}"
+                                                              SelectionChanged="MappingActionType_SelectionChanged"/>
+                                                </Grid>
+
+                                                <TextBox Text="{Binding KeysString, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource ModernTextBoxStyle}"
+                                                         Foreground="#FF00D2FF" FontSize="12" Margin="0,7,0,0"
+                                                         GotFocus="TextBox_GotFocus" LostFocus="TextBox_LostFocus"
+                                                         ToolTip="Atalho de teclado (ex: &lt;Ctrl&gt;+C ou &lt;Ctrl&gt;+K+Delay(150)+&lt;Ctrl&gt;+C)">
+                                                    <TextBox.Visibility>
+                                                        <Binding Path="ActionType">
+                                                            <Binding.Converter>
+                                                                <local:ActionTypeIsShortcutConverter/>
+                                                            </Binding.Converter>
+                                                        </Binding>
+                                                    </TextBox.Visibility>
+                                                </TextBox>
+
+                                                <TextBox Text="{Binding ActionPayload, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource ModernTextBoxStyle}"
+                                                         Foreground="#FFB2FF59" FontSize="12" Margin="0,7,0,0"
+                                                         GotFocus="TextBox_GotFocus" LostFocus="TextBox_LostFocus"
+                                                         ToolTip="Caminho do programa, URL, texto para colar, ação de mídia (VolumeUp/VolumeDown/VolumeMute/PlayPause/NextTrack/PreviousTrack) ou brilho (Increase/Decrease)">
+                                                    <TextBox.Visibility>
+                                                        <Binding Path="ActionType">
+                                                            <Binding.Converter>
+                                                                <local:ActionTypeIsNotShortcutConverter/>
+                                                            </Binding.Converter>
+                                                        </Binding>
+                                                    </TextBox.Visibility>
+                                                </TextBox>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,10,0">
+                                                <TextBlock Text="{DynamicResource Str_Gesture_Label}" Foreground="#8F8F9D" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                <TextBox Text="{Binding Pattern, UpdateSourceTrigger=LostFocus}"
+                                                         Style="{StaticResource ModernTextBoxStyle}"
+                                                         Foreground="#FF00D2FF" FontWeight="Bold" FontSize="14"
+                                                         Width="62" TextAlignment="Center" Padding="4"
+                                                         GotFocus="TextBox_GotFocus" LostFocus="TextBox_LostFocus"/>
+                                            </StackPanel>
+
+                                            <WrapPanel Grid.Column="2" VerticalAlignment="Center" MaxWidth="220">
+                                                <Button Content="{DynamicResource Str_Btn_RecordKeys}" Style="{StaticResource SecondaryButtonStyle}"
+                                                        Click="RecordKeys_Click" Padding="8,5" Margin="0,0,5,4"/>
+                                                <Button Content="{DynamicResource Str_Btn_DrawGesture}" Style="{StaticResource SecondaryButtonStyle}"
+                                                        Click="DrawGesture_Click" Padding="8,5" Margin="0,0,5,4"/>
+                                                <Button Content="{DynamicResource Str_Btn_Test}" Style="{StaticResource SecondaryButtonStyle}"
+                                                        Click="TestMapping_Click" Padding="8,5" Margin="0,0,5,4"/>
+                                                <Button Content="{DynamicResource Str_Btn_Delete}" Style="{StaticResource DangerButtonStyle}"
+                                                        Click="DeleteMapping_Click" Padding="8,5" Margin="0,0,0,4"/>
+                                            </WrapPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+
+                        <!-- Side Legend & Active Profile Info -->
+                        <Border Grid.Column="1" Background="#16161A" BorderBrush="#24242C" BorderThickness="1" CornerRadius="8" Padding="14">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Str_Legend_Title}" FontWeight="SemiBold" Foreground="#FF00D2FF" Margin="0,0,0,8"/>
+                                <TextBlock Text="{DynamicResource Str_Legend_Body}" Foreground="#8F8F9D" LineHeight="20" Margin="0,0,0,14"/>
+
+                                <Border Background="#1F1F28" CornerRadius="6" Padding="10" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="Tipos de Ação:" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,0,0,5"/>
+                                        <TextBlock Foreground="#8F8F9D" FontSize="11.5" TextWrapping="Wrap" LineHeight="17"
+                                                   Text="• KeyboardShortcut: atalhos e macros com Delay(ms)&#x0a;• RunProgram: executável + argumentos&#x0a;• OpenUrl: abre link no navegador&#x0a;• PasteText: cola snippet de texto&#x0a;• MediaControl: VolumeUp/Down/Mute, PlayPause, NextTrack, PreviousTrack&#x0a;• Brightness: Increase / Decrease"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+                <!-- TAB 2: CIRCULAR MENU -->
+                <TabItem Header="{DynamicResource Str_Tab_CircularMenu}" Style="{StaticResource ModernTabItemStyle}">
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="320"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Background="#16161A" BorderBrush="#24242C" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,15,0">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                                    <TextBlock Text="Botões do Menu Circular" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <Button Content="{DynamicResource Str_Circular_AddButton}" Style="{StaticResource ModernButtonStyle}"
+                                            HorizontalAlignment="Right" Padding="12,5" Click="AddCircularButton_Click"/>
+                                </DockPanel>
+
+                                <ListBox x:Name="CircularButtonsListBox" Grid.Row="1" Background="Transparent" BorderThickness="0">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="Background" Value="#1C1C22"/>
+                                            <Setter Property="BorderBrush" Value="#2A2A35"/>
+                                            <Setter Property="BorderThickness" Value="1"/>
+                                            <Setter Property="Padding" Value="10"/>
+                                            <Setter Property="Margin" Value="0,0,0,6"/>
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type local:CircularButtonConfig}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="{Binding Caption}" FontWeight="SemiBold" FontSize="14" Foreground="#FFFFFF"/>
+                                                    <TextBlock Text="{Binding ActionType}" Foreground="#FF00D2FF" FontSize="11"/>
+                                                    <TextBlock Text="{Binding ActionPayload}" Foreground="#8F8F9D" FontSize="11"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button Content="↑" Style="{StaticResource SecondaryButtonStyle}" Padding="8,4" Margin="0,0,4,0" Click="MoveCircularUp_Click"/>
+                                                    <Button Content="↓" Style="{StaticResource SecondaryButtonStyle}" Padding="8,4" Margin="0,0,4,0" Click="MoveCircularDown_Click"/>
+                                                    <Button Content="Editar" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" Margin="0,0,4,0" Click="EditCircularButton_Click"/>
+                                                    <Button Content="{DynamicResource Str_Btn_Delete}" Style="{StaticResource DangerButtonStyle}" Padding="8,4" Click="DeleteCircularButton_Click"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.Column="1" Background="#16161A" BorderBrush="#24242C" BorderThickness="1" CornerRadius="8" Padding="15">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Str_Circular_ButtonsPerPage}" Foreground="#8F8F9D" Margin="0,0,0,6"/>
+                                <Grid Margin="0,0,0,16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="40"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="ButtonsPerPageSlider" Minimum="4" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True"
+                                            ValueChanged="AnySettingControl_Changed"/>
+                                    <TextBlock Text="{Binding ElementName=ButtonsPerPageSlider, Path=Value, StringFormat={}{0:0}}"
+                                               Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <TextBlock Text="{DynamicResource Str_Circular_BackgroundMode}" Foreground="#8F8F9D" Margin="0,0,0,6"/>
+                                <ComboBox x:Name="CircularBgModeComboBox" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,0,14"
+                                          SelectionChanged="CircularBgModeComboBox_SelectionChanged"/>
+
+                                <TextBlock Text="{DynamicResource Str_Circular_CustomImage}" Foreground="#8F8F9D" Margin="0,0,0,6"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="CircularCustomBgTextBox" Style="{StaticResource ModernTextBoxStyle}"
+                                             GotFocus="TextBox_GotFocus" LostFocus="TextBox_LostFocus" TextChanged="AnySettingText_Changed" Margin="0,0,6,0"/>
+                                    <Button Grid.Column="1" Content="..." Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" Click="BrowseCircularBg_Click"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+                <!-- TAB 3: TRIGGERS & EXCLUSIONS -->
+                <TabItem Header="{DynamicResource Str_Tab_Triggers}" Style="{StaticResource ModernTabItemStyle}">
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="380"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Background="#16161A" BorderBrush="#24242C" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,15,0">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Str_Trigger_GestureButton}" Foreground="#8F8F9D" Margin="0,0,0,6"/>
+                                <ComboBox x:Name="GestureButtonComboBox" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,0,16"
+                                          SelectionChanged="AnySettingControl_Changed"/>
+
+                                <TextBlock Text="{DynamicResource Str_Trigger_CircularCombo}" Foreground="#8F8F9D" Margin="0,0,0,6"/>
+                                <Grid Margin="0,0,0,16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox x:Name="CircularModifierComboBox" Grid.Column="0" Style="{StaticResource ModernComboBoxStyle}"
+                                              SelectionChanged="AnySettingControl_Changed"/>
+                                    <ComboBox x:Name="CircularButtonComboBox" Grid.Column="2" Style="{StaticResource ModernComboBoxStyle}"
+                                              SelectionChanged="AnySettingControl_Changed"/>
+                                </Grid>
+
+                                <CheckBox x:Name="EnablePauseHotkeyCheckBox" Content="{DynamicResource Str_Trigger_EnablePauseHotkey}"
+                                          Style="{StaticResource ModernCheckBoxStyle}" Margin="0,0,0,8"
+                                          Checked="AnySettingControl_Changed" Unchecked="AnySettingControl_Changed"/>
+                                <TextBlock Text="{DynamicResource Str_Trigger_PauseHotkey}" Foreground="#8F8F9D" Margin="0,0,0,5"/>
+                                <TextBox x:Name="PauseHotkeyTextBox" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,16"
+                                         GotFocus="TextBox_GotFocus" LostFocus="TextBox_LostFocus" TextChanged="AnySettingText_Changed"/>
+
+                                <CheckBox x:Name="DisableFullscreenCheckBox" Content="{DynamicResource Str_Exclusion_Fullscreen}"
+                                          Style="{StaticResource ModernCheckBoxStyle}"
+                                          Checked="AnySettingControl_Changed" Unchecked="AnySettingControl_Changed"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" Background="#16161A" BorderBrush="#24242C" BorderThickness="1" CornerRadius="8" Padding="16">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Text="{DynamicResource Str_Exclusion_Title}" Foreground="#8F8F9D" Margin="0,0,0,10"/>
+
+                                <Grid Grid.Row="1" Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="ExclusionInputTextBox" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,8,0"
+                                             GotFocus="TextBox_GotFocus" LostFocus="TextBox_LostFocus"/>
+                                    <Button Grid.Column="1" Content="{DynamicResource Str_Exclusion_Add}" Style="{StaticResource ModernButtonStyle}"
+                                            Padding="12,6" Margin="0,0,6,0" Click="AddExclusion_Click"/>
+                                    <Button Grid.Column="2" Content="{DynamicResource Str_Exclusion_PickRunning}" Style="{StaticResource SecondaryButtonStyle}"
+                                            Padding="10,6" Click="PickExclusionProcess_Click"/>
+                                </Grid>
+
+                                <ListBox x:Name="ExclusionsListBox" Grid.Row="2" Background="#121216" BorderBrush="#2A2A35" BorderThickness="1">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel LastChildFill="False" Margin="4">
+                                                <TextBlock Text="{Binding}" Foreground="#FFFFFF" VerticalAlignment="Center" FontSize="13"/>
+                                                <Button DockPanel.Dock="Right" Content="{DynamicResource Str_Btn_Delete}"
+                                                        Style="{StaticResource DangerButtonStyle}" Padding="8,3"
+                                                        Click="RemoveExclusion_Click"/>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+                <!-- TAB 4: APPEARANCE & GENERAL -->
+                <TabItem Header="{DynamicResource Str_Tab_Appearance}" Style="{StaticResource ModernTabItemStyle}">
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Background="#16161A" BorderBrush="#24242C" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,15,0">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Str_General_Threshold}" Foreground="#8F8F9D" Margin="0,0,0,5"/>
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="45"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="ThresholdSlider" Minimum="15" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                                            ValueChanged="ThresholdSlider_ValueChanged"/>
+                                    <TextBlock Text="{Binding ElementName=ThresholdSlider, Path=Value, StringFormat={}{0:0}}"
+                                               Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{DynamicResource Str_General_TrailColor}" Foreground="#8F8F9D" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="TrailColorTextBox" Style="{StaticResource ModernTextBoxStyle}"
+                                                 GotFocus="TextBox_GotFocus" LostFocus="TextBox_LostFocus" TextChanged="AnySettingText_Changed"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{DynamicResource Str_General_MatchColor}" Foreground="#8F8F9D" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="MatchColorTextBox" Style="{StaticResource ModernTextBoxStyle}"
+                                                 GotFocus="TextBox_GotFocus" LostFocus="TextBox_LostFocus" TextChanged="AnySettingText_Changed"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="{DynamicResource Str_General_TrailThickness}" Foreground="#8F8F9D" Margin="0,0,0,4"/>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="45"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="TrailThicknessSlider" Minimum="1" Maximum="15" TickFrequency="1" IsSnapToTickEnabled="True"
+                                            ValueChanged="AnySettingControl_Changed"/>
+                                    <TextBlock Text="{Binding ElementName=TrailThicknessSlider, Path=Value, StringFormat={}{0:0}}"
+                                               Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <TextBlock Text="{DynamicResource Str_General_TrailFade}" Foreground="#8F8F9D" Margin="0,0,0,4"/>
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="50"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider x:Name="TrailFadeSlider" Minimum="50" Maximum="1000" TickFrequency="50" IsSnapToTickEnabled="True"
+                                            ValueChanged="AnySettingControl_Changed"/>
+                                    <TextBlock Text="{Binding ElementName=TrailFadeSlider, Path=Value, StringFormat={}{0:0}}"
+                                               Grid.Column="1" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <CheckBox x:Name="LivePreviewCheckBox" Content="{DynamicResource Str_General_LivePreview}"
+                                          Style="{StaticResource ModernCheckBoxStyle}" Margin="0,0,0,8"
+                                          Checked="AnySettingControl_Changed" Unchecked="AnySettingControl_Changed"/>
+                                <CheckBox x:Name="DirectionHintsCheckBox" Content="{DynamicResource Str_General_DirectionHints}"
+                                          Style="{StaticResource ModernCheckBoxStyle}"
+                                          Checked="AnySettingControl_Changed" Unchecked="AnySettingControl_Changed"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" Background="#16161A" BorderBrush="#24242C" BorderThickness="1" CornerRadius="8" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Str_General_Language}" Foreground="#8F8F9D" Margin="0,0,0,5"/>
+                                <ComboBox x:Name="LanguageComboBox" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,0,16"
+                                          SelectionChanged="LanguageComboBox_SelectionChanged"/>
+
+                                <CheckBox x:Name="TrayMinimizeCheckBox" Content="{DynamicResource Str_General_MinimizeToTray}"
+                                          Style="{StaticResource ModernCheckBoxStyle}" Margin="0,0,0,10"
+                                          Checked="AnySettingControl_Changed" Unchecked="AnySettingControl_Changed"/>
+                                <CheckBox x:Name="StartWithWindowsCheckBox" Content="{DynamicResource Str_General_StartWithWindows}"
+                                          Style="{StaticResource ModernCheckBoxStyle}" Margin="0,0,0,22"
+                                          Checked="AnySettingControl_Changed" Unchecked="AnySettingControl_Changed"/>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                    <Button Content="{DynamicResource Str_General_Import}" Style="{StaticResource SecondaryButtonStyle}"
+                                            Padding="14,7" Margin="0,0,8,0" Click="ImportSettings_Click"/>
+                                    <Button Content="{DynamicResource Str_General_Export}" Style="{StaticResource SecondaryButtonStyle}"
+                                            Padding="14,7" Margin="0,0,8,0" Click="ExportSettings_Click"/>
+                                    <Button Content="{DynamicResource Str_General_Reset}" Style="{StaticResource DangerButtonStyle}"
+                                            Padding="14,7" Click="ResetDefaults_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+
+            <!-- Footer -->
+            <Grid Grid.Row="2" Margin="0,12,0,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="MouseKeyb 2.0 • .NET 10" Foreground="#4F4F5C" FontSize="11" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                    <TextBlock x:Name="DirtyStatusText" Text="{DynamicResource Str_Footer_Dirty}"
+                               Foreground="#FFFFB74D" FontSize="12" FontWeight="SemiBold" Visibility="Collapsed" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button Content="{DynamicResource Str_Btn_Save}" Style="{StaticResource ModernButtonStyle}"
+                        Click="SaveSettings_Click" HorizontalAlignment="Right" Padding="20,8"/>
+            </Grid>
+        </Grid>
+
+        <!-- Keystroke Recording Modal Overlay -->
+        <Grid x:Name="RecorderOverlay" Visibility="Collapsed" Background="#D80C0C0E">
+            <Border Background="#16161A" BorderBrush="#FF00D2FF" BorderThickness="1.5"
+                    CornerRadius="10" Width="440" Height="230" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0">
+                        <TextBlock Text="{DynamicResource Str_Recorder_Title}" FontSize="18" FontWeight="Bold" Foreground="#FF00D2FF"/>
+                        <TextBlock Text="{DynamicResource Str_Recorder_Hint}" Foreground="#8F8F9D" FontSize="12" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <Border Grid.Row="1" Background="#22222A" CornerRadius="6" Margin="0,15" Padding="10" VerticalAlignment="Center">
+                        <TextBlock x:Name="CapturedKeysText" Text="..." Foreground="#FFFFFF" FontSize="17" FontWeight="Bold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </Border>
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="{DynamicResource Str_Btn_Save}" Style="{StaticResource ModernButtonStyle}" Click="SaveRecordedKeys_Click"/>
+                        <Button Grid.Column="2" Content="{DynamicResource Str_Btn_Cancel}" Style="{StaticResource SecondaryButtonStyle}" Click="CancelRecording_Click"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Draw Gesture Modal Overlay -->
+        <Grid x:Name="DrawGestureOverlay" Visibility="Collapsed" Background="#D80C0C0E">
+            <Border Background="#16161A" BorderBrush="#FF00D2FF" BorderThickness="1.5"
+                    CornerRadius="10" Width="460" Height="380" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0">
+                        <TextBlock Text="{DynamicResource Str_DrawGesture_Title}" FontSize="18" FontWeight="Bold" Foreground="#FF00D2FF"/>
+                        <TextBlock Text="{DynamicResource Str_DrawGesture_Hint}" Foreground="#8F8F9D" FontSize="12" Margin="0,4,0,10"/>
+                    </StackPanel>
+                    <Border Grid.Row="1" Background="#101218" BorderBrush="#2A2A35" BorderThickness="1" CornerRadius="8">
+                        <Canvas x:Name="DrawCanvas" Background="Transparent" ClipToBounds="True"
+                                MouseLeftButtonDown="DrawCanvas_MouseLeftButtonDown"
+                                MouseMove="DrawCanvas_MouseMove"
+                                MouseLeftButtonUp="DrawCanvas_MouseLeftButtonUp">
+                            <Polyline x:Name="DrawPreviewPolyline" Stroke="#FF00D2FF" StrokeThickness="4"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                        </Canvas>
+                    </Border>
+                    <TextBlock x:Name="DrawnPatternText" Grid.Row="2" Text="-" Foreground="#FF00E676" FontSize="20" FontWeight="Bold"
+                               HorizontalAlignment="Center" Margin="0,10"/>
+                    <Grid Grid.Row="3">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="{DynamicResource Str_Btn_Apply}" Style="{StaticResource ModernButtonStyle}" Click="SaveDrawnGesture_Click"/>
+                        <Button Grid.Column="2" Content="{DynamicResource Str_Btn_Cancel}" Style="{StaticResource SecondaryButtonStyle}" Click="CancelDrawnGesture_Click"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Profile Editor Modal Overlay -->
+        <Grid x:Name="ProfileEditorOverlay" Visibility="Collapsed" Background="#D80C0C0E">
+            <Border Background="#16161A" BorderBrush="#FF00D2FF" BorderThickness="1.5"
+                    CornerRadius="10" Width="460" Height="300" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="Configurar Perfil de Aplicativo" FontSize="18" FontWeight="Bold" Foreground="#FF00D2FF" Margin="0,0,0,12"/>
+                    <StackPanel Grid.Row="1">
+                        <TextBlock Text="Nome do Perfil:" Foreground="#8F8F9D" Margin="0,0,0,4"/>
+                        <TextBox x:Name="ProfileNameTextBox" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"
+                                 GotFocus="TextBox_GotFocus" LostFocus="TextBox_LostFocus"/>
+                        <TextBlock Text="{DynamicResource Str_Profile_ProcessesLabel}" Foreground="#8F8F9D" Margin="0,0,0,4"/>
+                        <TextBox x:Name="ProfileProcessesTextBox" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,10"
+                                 GotFocus="TextBox_GotFocus" LostFocus="TextBox_LostFocus"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="RunningProcessesComboBox" Grid.Column="0" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,8,0"/>
+                            <Button Grid.Column="1" Content="+ Inserir Processo" Style="{StaticResource SecondaryButtonStyle}"
+                                    Padding="10,5" Click="InsertRunningProcessToProfile_Click"/>
+                        </Grid>
+                    </StackPanel>
+                    <Grid Grid.Row="2" Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="{DynamicResource Str_Btn_Save}" Style="{StaticResource ModernButtonStyle}" Click="SaveProfileEditor_Click"/>
+                        <Button Grid.Column="2" Content="{DynamicResource Str_Btn_Cancel}" Style="{StaticResource SecondaryButtonStyle}" Click="CancelProfileEditor_Click"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

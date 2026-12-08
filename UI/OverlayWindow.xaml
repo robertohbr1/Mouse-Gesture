@@ -1,0 +1,52 @@
+<Window x:Class="MouseKeyb.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="OverlayWindow"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False">
+    <Canvas x:Name="OverlayCanvas">
+        <Polyline x:Name="TrailPolyline"
+                  Stroke="#FF00D2FF"
+                  StrokeThickness="5"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  StrokeLineJoin="Round">
+            <Polyline.Effect>
+                <DropShadowEffect x:Name="TrailGlowEffect" Color="#FF00D2FF" BlurRadius="15" ShadowDepth="0" Opacity="0.8"/>
+            </Polyline.Effect>
+        </Polyline>
+
+        <!-- Live gesture preview badge -->
+        <Border x:Name="LivePreviewBorder"
+                Background="#E6101016"
+                BorderBrush="#FF00D2FF"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="10,5"
+                Visibility="Collapsed">
+            <TextBlock x:Name="LivePreviewText"
+                       Foreground="#FFFFFF"
+                       FontSize="13"
+                       FontFamily="Segoe UI"
+                       FontWeight="SemiBold"/>
+        </Border>
+
+        <!-- Dynamic gesture guide HUD menu -->
+        <Border x:Name="UpBorder" Background="#D0101010" CornerRadius="4" Padding="8,4" Visibility="Collapsed" BorderBrush="#3000D2FF" BorderThickness="1">
+            <TextBlock x:Name="UpLabel" Foreground="#FF00D2FF" FontSize="11" FontFamily="Segoe UI" FontWeight="Bold"/>
+        </Border>
+        <Border x:Name="DownBorder" Background="#D0101010" CornerRadius="4" Padding="8,4" Visibility="Collapsed" BorderBrush="#3000D2FF" BorderThickness="1">
+            <TextBlock x:Name="DownLabel" Foreground="#FF00D2FF" FontSize="11" FontFamily="Segoe UI" FontWeight="Bold"/>
+        </Border>
+        <Border x:Name="LeftBorder" Background="#D0101010" CornerRadius="4" Padding="8,4" Visibility="Collapsed" BorderBrush="#3000D2FF" BorderThickness="1">
+            <TextBlock x:Name="LeftLabel" Foreground="#FF00D2FF" FontSize="11" FontFamily="Segoe UI" FontWeight="Bold"/>
+        </Border>
+        <Border x:Name="RightBorder" Background="#D0101010" CornerRadius="4" Padding="8,4" Visibility="Collapsed" BorderBrush="#3000D2FF" BorderThickness="1">
+            <TextBlock x:Name="RightLabel" Foreground="#FF00D2FF" FontSize="11" FontFamily="Segoe UI" FontWeight="Bold"/>
+        </Border>
+    </Canvas>
+</Window>

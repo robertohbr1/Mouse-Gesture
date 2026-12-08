@@ -1,0 +1,94 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <sys:String x:Key="Str_AppTitle">MouseKeyb - Mouse Gestures &amp; Shortcuts</sys:String>
+    <sys:String x:Key="Str_Subtitle">Draw 4-direction mouse gestures to trigger shortcuts and actions</sys:String>
+
+    <sys:String x:Key="Str_Tray_Settings">Settings</sys:String>
+    <sys:String x:Key="Str_Tray_CircularMenu">Circular Menu</sys:String>
+    <sys:String x:Key="Str_Tray_Pause">Pause MouseKeyb</sys:String>
+    <sys:String x:Key="Str_Tray_Resume">Resume MouseKeyb</sys:String>
+    <sys:String x:Key="Str_Tray_Exit">Exit</sys:String>
+    <sys:String x:Key="Str_Tray_AlreadyRunning">MouseKeyb is already running in the background. Check the system tray icon.</sys:String>
+    <sys:String x:Key="Str_Tray_PausedTip">MouseKeyb paused.</sys:String>
+    <sys:String x:Key="Str_Tray_ResumedTip">MouseKeyb active.</sys:String>
+
+    <sys:String x:Key="Str_Tab_Gestures">Gestures &amp; Profiles</sys:String>
+    <sys:String x:Key="Str_Tab_CircularMenu">Circular Menu</sys:String>
+    <sys:String x:Key="Str_Tab_Triggers">Triggers &amp; Exclusions</sys:String>
+    <sys:String x:Key="Str_Tab_Appearance">Appearance &amp; General</sys:String>
+
+    <sys:String x:Key="Str_Profile_Label">Active Profile:</sys:String>
+    <sys:String x:Key="Str_Profile_Global">Global (Default)</sys:String>
+    <sys:String x:Key="Str_Profile_New">+ Profile</sys:String>
+    <sys:String x:Key="Str_Profile_EditProcesses">Processes</sys:String>
+    <sys:String x:Key="Str_Profile_Delete">Delete Profile</sys:String>
+    <sys:String x:Key="Str_Profile_ProcessesLabel">Linked processes (comma-separated, e.g. chrome.exe, msedge.exe):</sys:String>
+
+    <sys:String x:Key="Str_Search_Placeholder">Search by name, gesture, or action...</sys:String>
+    <sys:String x:Key="Str_Btn_NewGesture">+ New Gesture</sys:String>
+    <sys:String x:Key="Str_Btn_RecordKeys">Record Keys</sys:String>
+    <sys:String x:Key="Str_Btn_DrawGesture">Draw Gesture</sys:String>
+    <sys:String x:Key="Str_Btn_Test">Test</sys:String>
+    <sys:String x:Key="Str_Btn_Delete">Delete</sys:String>
+    <sys:String x:Key="Str_Btn_Save">Save Settings</sys:String>
+    <sys:String x:Key="Str_Btn_Cancel">Cancel</sys:String>
+    <sys:String x:Key="Str_Btn_Apply">Apply</sys:String>
+    <sys:String x:Key="Str_Btn_Close">Close</sys:String>
+
+    <sys:String x:Key="Str_Gesture_Label">Gesture:</sys:String>
+    <sys:String x:Key="Str_Action_Type">Action Type:</sys:String>
+    <sys:String x:Key="Str_Action_Payload">Shortcut / Command / Text:</sys:String>
+    <sys:String x:Key="Str_Legend_Title">Stroke Legend (4 directions):</sys:String>
+    <sys:String x:Key="Str_Legend_Body">• U = Up&#x0a;• D = Down&#x0a;• L = Left&#x0a;• R = Right</sys:String>
+
+    <sys:String x:Key="Str_Circular_ButtonsPerPage">Buttons per page (4–12):</sys:String>
+    <sys:String x:Key="Str_Circular_BackgroundMode">Circular Menu Background:</sys:String>
+    <sys:String x:Key="Str_Circular_CustomImage">Custom image:</sys:String>
+    <sys:String x:Key="Str_Circular_AddButton">+ Button</sys:String>
+    <sys:String x:Key="Str_Circular_List">List</sys:String>
+    <sys:String x:Key="Str_Circular_Config">Config</sys:String>
+    <sys:String x:Key="Str_Circular_Exit">Exit</sys:String>
+
+    <sys:String x:Key="Str_Trigger_GestureButton">Mouse button for gestures:</sys:String>
+    <sys:String x:Key="Str_Trigger_CircularCombo">Circular Menu trigger:</sys:String>
+    <sys:String x:Key="Str_Trigger_PauseHotkey">Global Pause/Resume hotkey:</sys:String>
+    <sys:String x:Key="Str_Trigger_EnablePauseHotkey">Enable global pause hotkey</sys:String>
+    <sys:String x:Key="Str_Exclusion_Fullscreen">Disable gestures in fullscreen apps</sys:String>
+    <sys:String x:Key="Str_Exclusion_Title">Excluded Processes (games or apps where gestures are bypassed):</sys:String>
+    <sys:String x:Key="Str_Exclusion_Add">Add</sys:String>
+    <sys:String x:Key="Str_Exclusion_PickRunning">Pick from open window</sys:String>
+
+    <sys:String x:Key="Str_General_Threshold">Movement Threshold (px):</sys:String>
+    <sys:String x:Key="Str_General_TrailColor">Trail Color (Hex):</sys:String>
+    <sys:String x:Key="Str_General_MatchColor">Highlight Color (Hex):</sys:String>
+    <sys:String x:Key="Str_General_TrailThickness">Trail Thickness:</sys:String>
+    <sys:String x:Key="Str_General_TrailFade">Fade Duration (ms):</sys:String>
+    <sys:String x:Key="Str_General_LivePreview">Show live action preview while drawing</sys:String>
+    <sys:String x:Key="Str_General_DirectionHints">Show direction hints when pausing gesture</sys:String>
+    <sys:String x:Key="Str_General_MinimizeToTray">Minimize to tray when closing window</sys:String>
+    <sys:String x:Key="Str_General_StartWithWindows">Start with Windows</sys:String>
+    <sys:String x:Key="Str_General_Language">Language:</sys:String>
+    <sys:String x:Key="Str_General_Import">Import...</sys:String>
+    <sys:String x:Key="Str_General_Export">Export...</sys:String>
+    <sys:String x:Key="Str_General_Reset">Restore Defaults</sys:String>
+
+    <sys:String x:Key="Str_Footer_Dirty">● Unsaved changes</sys:String>
+    <sys:String x:Key="Str_Footer_Saved">✓ Settings saved</sys:String>
+
+    <sys:String x:Key="Str_Recorder_Title">Recording Keyboard Shortcut</sys:String>
+    <sys:String x:Key="Str_Recorder_Hint">Press keys on your physical keyboard...</sys:String>
+    <sys:String x:Key="Str_DrawGesture_Title">Draw Gesture with Mouse</sys:String>
+    <sys:String x:Key="Str_DrawGesture_Hint">Hold left mouse button inside this area, draw the stroke, and release.</sys:String>
+    <sys:String x:Key="Str_CommandList_Title">Available Commands</sys:String>
+    <sys:String x:Key="Str_ButtonConfig_Title">Configure Menu Button</sys:String>
+
+    <sys:String x:Key="Str_Msg_Saved">Settings saved!</sys:String>
+    <sys:String x:Key="Str_Msg_DuplicatePattern">The gesture '{0}' is already used in this profile.</sys:String>
+    <sys:String x:Key="Str_Msg_InvalidPattern">Gesture must contain only U, D, L, and R characters.</sys:String>
+    <sys:String x:Key="Str_Msg_ConfirmReset">Restore all settings and gestures back to factory defaults?</sys:String>
+    <sys:String x:Key="Str_Msg_Imported">Settings imported successfully!</sys:String>
+    <sys:String x:Key="Str_Msg_Exported">Settings exported successfully!</sys:String>
+
+</ResourceDictionary>
